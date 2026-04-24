@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L.Z. Valdov | Immersive Science Fiction</title>
+  <style>
+    :root {
+      --bg: #03060f;
+      --gold: #d5b27a;
+      --gold-soft: rgba(213, 178, 122, 0.42);
+      --text: #eadcc2;
+      --text-soft: rgba(234, 220, 194, 0.74);
+      --violet: rgba(118, 92, 255, 0.24);
+      --blue: rgba(18, 47, 92, 0.55);
+      --glass: rgba(7, 11, 24, 0.58);
+      --line: rgba(213, 178, 122, 0.16);
+      --shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+      --max: 1440px;
+      --nav-height: 84px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+    }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      font-family: Georgia, "Times New Roman", serif;
+      background:
+        radial-gradient(circle at 50% 28%, rgba(110, 94, 224, 0.22), transparent 18%),
+        linear-gradient(180deg, #010207 0%, #040913 22%, #02040b 56%, #010207 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      letter-spacing: 0.02em;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(rgba(213,178,122,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(213,178,122,0.028) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: radial-gradient(circle at center, black 0%, transparent 72%);
+      opacity: 0.5;
+      z-index: -3;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: -20%;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 22% 36%, rgba(213,178,122,0.12), transparent 16%),
+        radial-gradient(circle at 76% 18%, rgba(118,92,255,0.18), transparent 18%),
+        radial-gradient(circle at 63% 72%, rgba(27,72,130,0.18), transparent 22%);
+      filter: blur(30px);
+      z-index: -4;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(calc(100% - 48px), var(--max));
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(12px);
+      background: linear-gradient(180deg, rgba(2, 4, 9, 0.88), rgba(2, 4, 9, 0.34));
+      border-bottom: 1px solid rgba(207, 173, 110, 0.08);
+    }
+
+    .nav {
+      min-height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(1rem, 3vw, 4rem);
+      text-transform: uppercase;
+      letter-spacing: 0.26em;
+      font-size: 0.78rem;
+    }
+
+    .nav a {
+      color: var(--text-soft);
+      transition: color 0.25s ease, text-shadow 0.25s ease;
+    }
+
+    .nav a:hover {
+      color: var(--gold);
+      text-shadow: 0 0 22px rgba(213,178,122,0.38);
+    }
+
+    .hero {
+      position: relative;
+      min-height: 90vh;
+      display: flex;
+      align-items: center;
+      padding: 4rem 0;
+      isolation: isolate;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      width: min(72vw, 980px);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle, rgba(213,178,122,0.10), transparent 31%),
+        radial-gradient(circle, rgba(118,92,255,0.16), transparent 48%),
+        radial-gradient(circle, transparent 58%, rgba(213,178,122,0.10) 59%, transparent 60%);
+      filter: blur(2px);
+      opacity: 0.88;
+      z-index: -2;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      width: min(58vw, 760px);
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      border: 1px solid rgba(213,178,122,0.16);
+      box-shadow:
+        0 0 80px rgba(118,92,255,0.14),
+        inset 0 0 80px rgba(213,178,122,0.05);
+      z-index: -1;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 250px 1fr 250px;
+      gap: 2rem;
+      align-items: center;
+      width: 100%;
+    }
+
+    .hero-core {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(2.5rem, 6vw, 5.5rem);
+      line-height: 1.1;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      text-shadow: 0 0 44px rgba(213,178,122,0.18);
+    }
+
+    .hero-subline {
+      margin-top: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.3em;
+      font-size: 0.9rem;
+    }
+
+    .hero-subline::before,
+    .hero-subline::after {
+      content: "";
+      height: 1px;
+      width: 60px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .hero-actions {
+      margin-top: 2.4rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .button {
+      border: 1px solid var(--line);
+      padding: 0.9rem 1.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      font-size: 0.72rem;
+      color: var(--text);
+      background: rgba(4, 8, 18, 0.56);
+      box-shadow: 0 14px 40px rgba(0,0,0,0.25);
+      transition: transform 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .eyebrow-block,
+    .quote-block {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--text-soft);
+      line-height: 1.8;
+      max-width: 200px;
+    }
+
+    .eyebrow-block {
+      text-align: left;
+      border-left: 1px solid rgba(214, 177, 115, 0.3);
+      padding-left: 1.5rem;
+    }
+
+    .quote-block {
+      text-align: right;
+      border-right: 1px solid rgba(214, 177, 115, 0.3);
+      padding-right: 1.5rem;
+      justify-self: end;
+    }
+
+    .section {
+      padding: 6rem 0;
+      position: relative;
+    }
+
+    .section-header {
+      max-width: 760px;
+      margin-bottom: 3rem;
+    }
+
+    .section-kicker {
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.28em;
+      font-size: 0.72rem;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 4rem);
+      font-weight: 400;
+      line-height: 1.1;
+    }
+
+    .section-copy {
+      max-width: 62ch;
+      color: var(--text-soft);
+      line-height: 1.8;
+      font-size: 1rem;
+    }
+
+    .works-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+
+    .work-card {
+      min-height: 430px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.035), transparent 38%),
+        radial-gradient(circle at 50% 20%, rgba(213,178,122,0.13), transparent 30%),
+        rgba(10, 15, 30, 0.6);
+      border: 1px solid rgba(215, 178, 122, 0.2);
+      padding: 2rem;
+      border-radius: 6px;
+      text-align: center;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .work-card::before {
+      content: "";
+      position: absolute;
+      inset: 1rem;
+      border: 1px solid rgba(213,178,122,0.08);
+      pointer-events: none;
+    }
+
+    .work-card:hover {
+      transform: translateY(-10px);
+      border-color: rgba(213,178,122,0.42);
+    }
+
+    .book-placeholder {
+      width: 54%;
+      max-width: 220px;
+      aspect-ratio: 2 / 3;
+      margin: 1rem auto 2rem;
+      border: 1px solid rgba(213,178,122,0.24);
+      background:
+        radial-gradient(circle at 50% 28%, rgba(118,92,255,0.28), transparent 30%),
+        linear-gradient(145deg, rgba(213,178,122,0.12), rgba(3,6,15,0.2)),
+        rgba(3,6,15,0.74);
+      box-shadow:
+        0 24px 60px rgba(0,0,0,0.48),
+        inset 0 0 50px rgba(213,178,122,0.05);
+    }
+
+    .work-meta h3 {
+      color: var(--gold);
+      margin: 0 0 0.5rem;
+      font-size: 1.45rem;
+      font-weight: 400;
+    }
+
+    .work-meta p {
+      font-size: 0.78rem;
+      opacity: 0.72;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+    }
+
+    .archive-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .archive-card {
+      padding: 2rem;
+      min-height: 230px;
+      border: 1px solid rgba(213,178,122,0.14);
+      background: rgba(4, 8, 18, 0.54);
+      backdrop-filter: blur(10px);
+    }
+
+    .archive-card h3 {
+      margin-top: 0;
+      color: var(--gold);
+      font-weight: 400;
+    }
+
+    .archive-card p {
+      color: var(--text-soft);
+      line-height: 1.7;
+    }
+
+    .journal-band {
+      border-top: 1px solid rgba(213,178,122,0.12);
+      border-bottom: 1px solid rgba(213,178,122,0.12);
+      background:
+        linear-gradient(90deg, transparent, rgba(213,178,122,0.06), transparent),
+        rgba(255,255,255,0.015);
+    }
+
+    .footer {
+      padding: 4rem 0;
+      text-align: center;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      opacity: 0.5;
+      border-top: 1px solid rgba(215, 178, 122, 0.1);
+    }
+
+    @media (max-width: 1024px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+      }
+
+      .eyebrow-block,
+      .quote-block {
+        max-width: 40ch;
+        text-align: center;
+        border: none;
+        padding: 0;
+        justify-self: center;
+      }
+
+      .hero-title {
+        white-space: normal;
+      }
+
+      .archive-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .container {
+        width: min(calc(100% - 32px), var(--max));
+      }
+
+      .nav {
+        flex-wrap: wrap;
+        gap: 0.9rem 1.4rem;
+        padding: 1rem 0;
+        font-size: 0.68rem;
+      }
+
+      .hero {
+        min-height: auto;
+        padding: 5rem 0 4rem;
+      }
+
+      .hero-subline {
+        flex-direction: column;
+        gap: 0.7rem;
+        text-align: center;
+      }
+
+      .hero-subline::before,
+      .hero-subline::after {
+        width: 42px;
+      }
+
+      .section {
+        padding: 4.5rem 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <aside class="eyebrow-block">
+          Stories born from curiosity, worlds shaped by consequence.
+        </aside>
+
+        <div class="hero-core">
+          <h1 class="hero-title">L.Z. Valdov</h1>
+          <div class="hero-subline">Immersive Science Fiction</div>
+
+          <div class="hero-actions">
+            <a class="button" href="about.html">About the Author</a>
+            <a class="button" href="https://www.amazon.com/stores/author/B07STNR5D5/about" target="_blank" rel="noopener noreferrer">Amazon Author Page</a>
+          </div>
+        </div>
+
+        <aside class="quote-block">
+          In the fracture between the known and the unknown, stories take shape.
+        </aside>
+      </div>
+    </section>
+    <section class="section journal-band" id="journal">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Journal</div>
+          <h2 class="section-title">Fragments from the workshop of the universe.</h2>
+          <p class="section-copy">
+            Notes on science, fiction, worldbuilding, philosophy, and the hidden machinery behind the stories.
+          </p>
+        </div>
+
+        <div class="archive-grid">
+          <article class="archive-card">
+            <h3>Worldbuilding Notes</h3>
+            <p>Behind-the-scenes entries on civilizations, timelines, mythologies, and speculative systems.</p>
+          </article>
+
+          <article class="archive-card">
+            <h3>Creative Process</h3>
+            <p>Reflections on structure, character pressure, narrative design, and the cost of power.</p>
+          </article>
+
+          <article class="archive-card">
+            <h3>Reader Entry Points</h3>
+            <p>Curated paths for new readers entering the fiction, lore, and larger story ecosystem.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="archive">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">Archive</div>
+          <h2 class="section-title">A place for deeper material.</h2>
+          <p class="section-copy">
+            Future home for exclusive scenes, extended lore, research notes, alternate drafts, and long-form reflections.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      &copy; 2026 L.Z. VALDOV. ALL RIGHTS RESERVED.
+    </div>
+  </footer>
+</body>
+</html>
